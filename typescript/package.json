@@ -1,0 +1,21 @@
+{
+  "name": "seedance-api-starter",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "estimate": "bun run estimator.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "hotapi-sdk": "^0.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.18.0",
+    "bun-types": "latest",
+    "typescript": "^5.9.0"
+  }
+}
