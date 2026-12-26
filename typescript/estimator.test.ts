@@ -72,12 +72,17 @@ describe("Seedance 2.5 vs 2.6 / 2.6 Flash Token & Budget Estimator", () => {
     expect(cat480["seedance-2.6-flash"].supported).toBe(false);
 
     const payg480 = byModel(estimateHotapiPayg({ resolution: "480p", outputDuration: 5 }));
+    expect(payg480["seedance-2.6-spicy"].supported).toBe(false);
+    expect(payg480["seedance-2.6-flash-spicy"].usdPerClip).toBeCloseTo(0.4, 4);
     expect(payg480["seedance-2.5-spicy"].usdPerClip).toBeCloseTo(1.028, 4);
     expect(payg480["seedance-2.5-flash-spicy"].usdPerClip).toBeCloseTo(0.68, 4);
+    expect(payg480["seedance-2.0-spicy"].usdPerClip).toBeCloseTo(0.7, 4);
     expect(payg480["seedance-2.0-fast-spicy"].usdPerClip).toBeCloseTo(0.265, 4);
     expect(payg480["seedance-2.0-mini-spicy"].usdPerClip).toBeCloseTo(0.15, 4);
 
     const paygEdit = byModel(estimateHotapiPayg({ resolution: "720p", outputDuration: 10, inputDuration: 10 }));
+    expect(paygEdit["seedance-2.6-spicy"].usdPerClip).toBeCloseTo(20 * 0.51, 4);
+    expect(paygEdit["seedance-2.6-flash-spicy"].usdPerClip).toBeCloseTo(20 * 0.164, 4);
     expect(paygEdit["seedance-2.5-spicy"].usdPerClip).toBeCloseTo(20 * 0.4624, 4);
     expect(paygEdit["seedance-2.5-flash-spicy"].usdPerClip).toBeCloseTo(20 * 0.304, 4);
   });

@@ -90,14 +90,19 @@ def test_480p_dropped_on_2_6_and_live_2_5_payg_rates_with_input_video() -> None:
     assert not cat_480["seedance-2.6-flash"].supported
 
     payg_480 = by_model(estimator.estimate_hotapi_payg(resolution="480p", output_duration=5))
+    assert not payg_480["seedance-2.6-spicy"].supported
+    assert payg_480["seedance-2.6-flash-spicy"].usd_per_clip == pytest.approx(0.400)
     assert payg_480["seedance-2.5-spicy"].usd_per_clip == pytest.approx(1.028)
     assert payg_480["seedance-2.5-flash-spicy"].usd_per_clip == pytest.approx(0.680)
+    assert payg_480["seedance-2.0-spicy"].usd_per_clip == pytest.approx(0.700)
     assert payg_480["seedance-2.0-fast-spicy"].usd_per_clip == pytest.approx(0.265)
     assert payg_480["seedance-2.0-mini-spicy"].usd_per_clip == pytest.approx(0.150)
 
     payg_edit = by_model(
         estimator.estimate_hotapi_payg(resolution="720p", output_duration=10, input_duration=10)
     )
+    assert payg_edit["seedance-2.6-spicy"].usd_per_clip == pytest.approx(20 * 0.51)
+    assert payg_edit["seedance-2.6-flash-spicy"].usd_per_clip == pytest.approx(20 * 0.164)
     assert payg_edit["seedance-2.5-spicy"].usd_per_clip == pytest.approx(20 * 0.4624)
     assert payg_edit["seedance-2.5-flash-spicy"].usd_per_clip == pytest.approx(20 * 0.304)
 
@@ -126,7 +131,7 @@ def test_cli_json_and_validation(capsys: pytest.CaptureFixture[str]) -> None:
     data = json.loads(capsys.readouterr().out)
     assert data["inputs"]["clips"] == 10
     assert len(data["catalog_list_estimates"]) == 2
-    assert len(data["hotapi_payg_estimates"]) == 4
+    assert len(data["hotapi_payg_estimates"]) == 7
     assert "catalog_list_pipelines" in data["pipelines"]
     assert "hotapi_payg_pipelines" in data["pipelines"]
 
@@ -135,6 +140,12 @@ def test_cli_json_and_validation(capsys: pytest.CaptureFixture[str]) -> None:
 
 
 def test_templates_and_out_of_box_n8n_workflow() -> None:
+    py_26_t2v = (PYTHON_DIR / "seedance_2_6_text_to_video.py").read_text(encoding="utf-8")
+    assert 'MODEL = "seedance-2.6-spicy/text-to-video"' in py_26_t2v
+
+    py_26_flash = (PYTHON_DIR / "seedance_2_6_flash_image_to_video.py").read_text(encoding="utf-8")
+    assert 'MODEL = "seedance-2.6-flash-spicy/image-to-video"' in py_26_flash
+
     py_t2v = (PYTHON_DIR / "seedance_2_5_text_to_video.py").read_text(encoding="utf-8")
     assert 'MODEL = "seedance-2.5-spicy/text-to-video"' in py_t2v
 

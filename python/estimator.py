@@ -12,8 +12,7 @@ Pricing separation:
   A. Seedance 2.6 vs 2.6 Flash Published Catalog List Estimates (`catalog_list_estimates`):
      Uses published 2.6 / 2.6 Flash token list rates (API rollout pending; +5.3%-6.4% over 2.5 list).
   B. Live HotAPI PAYG Budget Estimates (`hotapi_payg_estimates`):
-     Uses live HotAPI pay-as-you-go rates (1000 credits = $1 USD) for 2.5 / 2.0 / Video Enhancer.
-     HotAPI 2.6 / 2.6 Flash PAYG credit pricing is TBA until live task billing verification.
+     Uses live HotAPI pay-as-you-go rates (1000 credits = $1 USD) for 2.6 / 2.6 Flash / 2.5 / 2.0 / Video Enhancer.
 """
 
 from __future__ import annotations
@@ -82,6 +81,16 @@ SEEDANCE_2_6_TOKEN_RATES_USD_PER_M: dict[str, dict[str, dict[str, float]]] = {
 
 # Live HotAPI PAYG rates in USD per billable second (1000 credits = $1 USD).
 LIVE_HOTAPI_USD_PER_SEC: dict[str, dict[str, float]] = {
+    "seedance-2.6-spicy": {
+        "720p": 0.51,
+        "1080p": 1.25,
+        "4k": 2.03,
+    },
+    "seedance-2.6-flash-spicy": {
+        "480p": 0.08,
+        "720p": 0.164,
+        "1080p": 0.33,
+    },
     "seedance-2.5-spicy": {
         "480p": 0.2056,
         "720p": 0.4624,
@@ -91,6 +100,12 @@ LIVE_HOTAPI_USD_PER_SEC: dict[str, dict[str, float]] = {
     "seedance-2.5-flash-spicy": {
         "480p": 0.136,
         "720p": 0.304,
+    },
+    "seedance-2.0-spicy": {
+        "480p": 0.14,
+        "720p": 0.304,
+        "1080p": 0.748,
+        "4k": 1.556,
     },
     "seedance-2.0-fast-spicy": {
         "480p": 0.053,
@@ -110,8 +125,11 @@ LIVE_HOTAPI_USD_PER_SEC: dict[str, dict[str, float]] = {
 CANONICAL_MODEL_IDS: dict[str, str] = {
     "seedance-2.6": "dreamina-seedance-2-6-261215",
     "seedance-2.6-flash": "dreamina-seedance-2-6-flash-261215",
+    "seedance-2.6-spicy": "seedance-2.6-spicy",
+    "seedance-2.6-flash-spicy": "seedance-2.6-flash-spicy",
     "seedance-2.5-spicy": "seedance-2.5-spicy",
     "seedance-2.5-flash-spicy": "seedance-2.5-flash-spicy",
+    "seedance-2.0-spicy": "seedance-2.0-spicy",
     "seedance-2.0-fast-spicy": "seedance-2.0-fast-spicy",
     "seedance-2.0-mini-spicy": "seedance-2.0-mini-spicy",
     "video-enhancer-spicy": "video-enhancer-spicy",
@@ -319,8 +337,11 @@ def estimate_hotapi_payg(
     results: list[ModelEstimate] = []
 
     for model_key in (
+        "seedance-2.6-spicy",
+        "seedance-2.6-flash-spicy",
         "seedance-2.5-spicy",
         "seedance-2.5-flash-spicy",
+        "seedance-2.0-spicy",
         "seedance-2.0-fast-spicy",
         "seedance-2.0-mini-spicy",
     ):
@@ -349,12 +370,12 @@ def estimate_hotapi_payg(
             continue
 
         usd_per_sec = rates[norm_res]
-        is_2_5 = model_key.startswith("seedance-2.5")
-        effective_seconds = billable_duration if is_2_5 else output_duration
+        is_in_plus_out = model_key.startswith("seedance-2.5") or model_key.startswith("seedance-2.6")
+        effective_seconds = billable_duration if is_in_plus_out else output_duration
         usd_clip = usd_per_sec * effective_seconds
         note = "Live HotAPI PAYG rate (1000 credits = $1)."
         if input_duration > 0:
-            if is_2_5:
+            if is_in_plus_out:
                 note += f" Billed over input+output ({input_duration:g}s + {output_duration:g}s)."
             else:
                 note += " 2.0 video-ref billing depends on model input rules."
@@ -579,7 +600,7 @@ def main(argv: list[str] | None = None) -> int:
     print()
     print(format_section("A. Seedance 2.6 vs 2.6 Flash Published Catalog List Estimates (+5.3%-6.4% vs 2.5 list)", list_estimates))
     print()
-    print(format_section("B. Live HotAPI PAYG Budget Estimate (1000 credits = $1; 2.6 PAYG TBA)", payg_estimates))
+    print(format_section("B. Live HotAPI PAYG Budget Estimate (1000 credits = $1)", payg_estimates))
     if pipelines is not None:
         print("\nBatch Pipelines — A. Seedance 2.6 vs 2.6 Flash Published List:")
         print("-" * 102)

@@ -8,7 +8,7 @@
  *
  * Pricing separation:
  *   A. Seedance 2.6 vs 2.6 Flash Published Catalog List Estimates (+5.3%-6.4% vs 2.5 list)
- *   B. Live HotAPI PAYG Budget Estimates (1000 credits = $1; 2.6 PAYG TBA)
+ *   B. Live HotAPI PAYG Budget Estimates (1000 credits = $1)
  */
 
 export const FPS = 24;
@@ -74,6 +74,16 @@ export const SEEDANCE_2_6_TOKEN_RATES_USD_PER_M: Record<
 };
 
 export const LIVE_HOTAPI_USD_PER_SEC: Record<string, Partial<Record<Resolution | "2k", number>>> = {
+  "seedance-2.6-spicy": {
+    "720p": 0.51,
+    "1080p": 1.25,
+    "4k": 2.03,
+  },
+  "seedance-2.6-flash-spicy": {
+    "480p": 0.08,
+    "720p": 0.164,
+    "1080p": 0.33,
+  },
   "seedance-2.5-spicy": {
     "480p": 0.2056,
     "720p": 0.4624,
@@ -83,6 +93,12 @@ export const LIVE_HOTAPI_USD_PER_SEC: Record<string, Partial<Record<Resolution |
   "seedance-2.5-flash-spicy": {
     "480p": 0.136,
     "720p": 0.304,
+  },
+  "seedance-2.0-spicy": {
+    "480p": 0.14,
+    "720p": 0.304,
+    "1080p": 0.748,
+    "4k": 1.556,
   },
   "seedance-2.0-fast-spicy": {
     "480p": 0.053,
@@ -102,8 +118,11 @@ export const LIVE_HOTAPI_USD_PER_SEC: Record<string, Partial<Record<Resolution |
 export const CANONICAL_MODEL_IDS: Record<string, string> = {
   "seedance-2.6": "dreamina-seedance-2-6-261215",
   "seedance-2.6-flash": "dreamina-seedance-2-6-flash-261215",
+  "seedance-2.6-spicy": "seedance-2.6-spicy",
+  "seedance-2.6-flash-spicy": "seedance-2.6-flash-spicy",
   "seedance-2.5-spicy": "seedance-2.5-spicy",
   "seedance-2.5-flash-spicy": "seedance-2.5-flash-spicy",
+  "seedance-2.0-spicy": "seedance-2.0-spicy",
   "seedance-2.0-fast-spicy": "seedance-2.0-fast-spicy",
   "seedance-2.0-mini-spicy": "seedance-2.0-mini-spicy",
   "video-enhancer-spicy": "video-enhancer-spicy",
@@ -295,8 +314,11 @@ export function estimateHotapiPayg(opts: EstimateOptions = {}): ModelEstimate[] 
   const results: ModelEstimate[] = [];
 
   for (const modelKey of [
+    "seedance-2.6-spicy",
+    "seedance-2.6-flash-spicy",
     "seedance-2.5-spicy",
     "seedance-2.5-flash-spicy",
+    "seedance-2.0-spicy",
     "seedance-2.0-fast-spicy",
     "seedance-2.0-mini-spicy",
   ] as const) {
@@ -324,12 +346,12 @@ export function estimateHotapiPayg(opts: EstimateOptions = {}): ModelEstimate[] 
       continue;
     }
 
-    const is25 = modelKey.startsWith("seedance-2.5");
-    const effectiveSeconds = is25 ? billableDuration : outputDuration;
+    const isInPlusOut = modelKey.startsWith("seedance-2.5") || modelKey.startsWith("seedance-2.6");
+    const effectiveSeconds = isInPlusOut ? billableDuration : outputDuration;
     const usdClip = usdPerSec * effectiveSeconds;
     const note =
       inputDuration > 0
-        ? is25
+        ? isInPlusOut
           ? `Live HotAPI PAYG rate (1000 credits = $1). Billed over input+output (${inputDuration}s + ${outputDuration}s).`
           : "Live HotAPI PAYG rate (1000 credits = $1). 2.0 video-ref billing depends on model input rules."
         : "Live HotAPI PAYG rate (1000 credits = $1).";
@@ -570,7 +592,7 @@ if (import.meta.main) {
       console.log();
       printSection("A. Seedance 2.6 vs 2.6 Flash Published Catalog List Estimates (+5.3%-6.4% vs 2.5 list)", catalogListEstimates);
       console.log();
-      printSection("B. Live HotAPI PAYG Budget Estimate (1000 credits = $1; 2.6 PAYG TBA)", hotapiPaygEstimates);
+      printSection("B. Live HotAPI PAYG Budget Estimate (1000 credits = $1)", hotapiPaygEstimates);
       if (pipelineRows) {
         console.log("\nBatch Pipelines — A. Seedance 2.6 vs 2.6 Flash Published List:");
         for (const row of pipelineRows.catalogListPipelines) {

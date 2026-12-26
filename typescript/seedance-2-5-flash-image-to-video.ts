@@ -3,13 +3,21 @@
 // Usage: node seedance-2-5-flash-image-to-video.ts <image_path_or_https_url>
 import { randomUUID } from "node:crypto";
 import { createWriteStream } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { basename, extname } from "node:path";
 import { Readable } from "node:stream";
 import { pipeline } from "node:stream/promises";
 import type { ReadableStream } from "node:stream/web";
 import { HotAPI, TaskFailedError, TaskTimeoutError, getTaskUrl } from "hotapi-sdk";
 
-// Live today on HotAPI. Swap this constant once Seedance 2.6 Flash opens.
+// Live today on HotAPI. Also see seedance-2-6-flash-image-to-video.ts.
 const MODEL = "seedance-2.5-flash-spicy/image-to-video";
+const CONTENT_TYPES: Record<string, string> = {
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".png": "image/png",
+  ".webp": "image/webp",
+};
 
 const source = process.argv[2];
 if (!source) {
@@ -23,9 +31,17 @@ console.log(`JOB_ID=${jobId}`);
 const client = new HotAPI();
 
 try {
-  const imageUrl = source.startsWith("https://")
-    ? source
-    : (await client.uploads.create(source)).url;
+  let imageUrl = source;
+  if (!source.startsWith("https://")) {
+    const contentType = CONTENT_TYPES[extname(source).toLowerCase()];
+    if (!contentType) throw new Error(`Unsupported image type: ${source}`);
+    imageUrl = (
+      await client.uploads.uploadBytes(await readFile(source), {
+        filename: basename(source),
+        contentType,
+      })
+    ).url;
+  }
 
   const queued = await client.generate(
     MODEL,

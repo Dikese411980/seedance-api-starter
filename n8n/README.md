@@ -4,7 +4,7 @@ Import [`seedance-2-5-async-webhook-workflow.json`](seedance-2-5-async-webhook-w
 
 1. Create an **HTTP Header Auth** credential with header name `Authorization` and value `Bearer hk_live_...` (or install the official [`n8n-nodes-hotapi`](https://www.npmjs.com/package/n8n-nodes-hotapi) community node for native `seedance-2.5-spicy`, `seedance-2.5-flash-spicy`, and 4K upscaling UI fields).
 2. Attach that credential to **Submit Seedance 2.5 Task** and **Poll Task Status** (leave **Download Output MP4** unauthenticated because output CDN URLs are pre-signed). The polling loop waits 5s per cycle up to 360 attempts (30 minutes / `1800s`, matching the Python and TypeScript templates for long 4K/30s renders) and raises an error on `failed`, `cancelled`, `expired`, or timeout.
-3. Keep `model` set to live `seedance-2.5-spicy/text-to-video` (or `seedance-2.5-flash-spicy/text-to-video`). Once Seedance 2.6 endpoints go live on HotAPI, swap `model` in **Set Seedance Config** and use `720p` or `1080p`.
+3. The included workflow defaults to `seedance-2.5-spicy/text-to-video`. To target live **Seedance 2.6** or **Seedance 2.6 Flash**, set `model` in **Set Seedance Config** to `seedance-2.6-spicy/text-to-video` (`720p`, `1080p`, or `4k`) or `seedance-2.6-flash-spicy/text-to-video` (`480p`, `720p`, or `1080p`).
 
 ## Optional: Production Webhook Verification (`HotAPI-Signature`)
 
